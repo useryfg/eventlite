@@ -1,0 +1,11 @@
+# pnpm 11 的项目级设置集中在这里（.npmrc 中的同名项在此文件存在时优先级更低）
+
+# Windows 上 isolated 布局（node_modules/.pnpm + 符号链接）会让 Turbopack
+# 解析不到 next 包，必须用扁平布局
+nodeLinker: hoisted
+
+# 显式放行需要执行安装脚本的依赖（默认全部禁止，供应链防护）
+# Prisma 的 postinstall 会下载查询引擎二进制
+allowBuilds:
+  "@prisma/engines": true
+  prisma: true
