@@ -1,0 +1,108 @@
+// EventLite 数据模型
+// 修改本文件后必须：pnpm db:migrate --name <描述>
+// 禁止：prisma migrate reset（会清空数据库）
+
+generator client {
+  provider = "prisma-client-js"
+  // 必须显式指定：pnpm 的隔离布局下，默认输出位置与 @prisma/client
+  // 运行时查找的 node_modules/.prisma/client 对不上
+  output   = "../node_modules/.prisma/client"
+}
+
+datasource db {
+  // Prisma 7 起，连接串不再写在这里，统一由 prisma.config.ts 提供
+  // 运行时连接：DATABASE_URL（连接池 6543）
+  // 迁移连接：  DIRECT_URL（直连 5432）
+  provider = "postgresql"
+}
+
+// ─────────────────────────────────────────────
+// 用户
+// ─────────────────────────────────────────────
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  password  String // bcrypt 哈希，绝不明文
+  createdAt DateTime @default(now()) @map("created_at")
+
+  events Event[]
+
+  @@map("users")
+}
+
+// ─────────────────────────────────────────────
+// 活动
+// ─────────────────────────────────────────────
+model Event {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  title       String
+  description String    @default("")
+  location    String    @default("")
+  startsAt    DateTime  @map("starts_at")
+  capacity    Int
+  status      EventStatus @default(DRAFT)
+  ownerId     String    @map("owner_id")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  owner         User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  registrations Registration[]
+  views         EventView[]
+
+  @@index([ownerId])
+  @@index([status, startsAt])
+  @@map("events")
+}
+
+// ─────────────────────────────────────────────
+// 报名记录
+// ─────────────────────────────────────────────
+model Registration {
+  id          String             @id @default(cuid())
+  eventId     String             @map("event_id")
+  name        String
+  email       String
+  phone       String             @default("")
+  ticketCode  String             @unique @map("ticket_code")
+  status      RegistrationStatus @default(CONFIRMED)
+  createdAt   DateTime           @default(now()) @map("created_at")
+  checkedInAt DateTime?          @map("checked_in_at")
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  // 同一活动同一邮箱只能报名一次 —— 并发去重的第一道防线
+  @@unique([eventId, email], map: "registrations_event_id_email_key")
+  @@index([eventId, createdAt])
+  @@map("registrations")
+}
+
+// ─────────────────────────────────────────────
+// 访问记录（用于统计来源与趋势）
+// ─────────────────────────────────────────────
+model EventView {
+  id        String   @id @default(cuid())
+  eventId   String   @map("event_id")
+  referrer  String   @default("")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([eventId, createdAt])
+  @@map("event_views")
+}
+
+// ─────────────────────────────────────────────
+// 枚举
+// ─────────────────────────────────────────────
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+  CANCELLED
+}
+
+enum RegistrationStatus {
+  CONFIRMED
+  CANCELLED
+  WAITLIST
+}
