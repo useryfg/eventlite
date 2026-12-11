@@ -14,7 +14,9 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:studio": "prisma studio",
-    "db:seed": "node prisma/seed.mjs"
+    "db:seed": "node prisma/seed.mjs",
+    "db:inspect": "node scripts/db-inspect.mjs",
+    "verify": "node scripts/verify-registration.mjs"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",

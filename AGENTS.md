@@ -33,6 +33,9 @@ pnpm build            # 生产构建
 pnpm typecheck        # 类型检查（必须 0 错误）
 pnpm db:migrate       # 建表 / 改表
 pnpm db:generate      # 生成 Prisma Client
+pnpm db:seed          # 灌演示数据（可重复执行）
+pnpm db:inspect       # 只读查看表、行数、枚举、索引
+pnpm verify           # 报名接口验收（需先启动服务）
 ```
 
 ## 目录约定

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
+import { RegisterForm } from "@/components/register-form";
 
 export const dynamic = "force-dynamic";
 
@@ -74,10 +75,17 @@ export default async function EventPage({
       <div className="mt-10 rounded-xl border border-slate-800 bg-slate-900/40 p-6">
         {started ? (
           <p className="text-sm text-slate-400">活动已经开始，报名已关闭。</p>
-        ) : (
-          <p className="text-sm text-slate-400">
-            报名表单正在开发中 —— 下一阶段接入。
+        ) : left <= 0 ? (
+          <p className="text-sm text-amber-400">
+            名额已满。如有候补需求，请联系主办方。
           </p>
+        ) : (
+          <>
+            <h2 className="mb-4 text-sm font-semibold text-slate-200">
+              报名参加（剩余 {left} 个名额）
+            </h2>
+            <RegisterForm slug={event.slug} />
+          </>
         )}
       </div>
     </main>
