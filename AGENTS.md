@@ -36,7 +36,19 @@ pnpm db:generate      # 生成 Prisma Client
 pnpm db:seed          # 灌演示数据（可重复执行）
 pnpm db:inspect       # 只读查看表、行数、枚举、索引
 pnpm verify           # 报名接口验收（需先启动服务）
+pnpm verify:auth      # 登录与权限隔离验收
+pnpm verify:admin     # 建活动 / 搜索 / CSV 导出 / 归属 403 验收
+pnpm verify:all       # 以上三套全跑（共 53 项）
 ```
+
+> 验收脚本要求服务已在 `http://127.0.0.1:3100` 运行。
+> 用 `VERIFY_BASE_URL` 环境变量可指向别的地址。
+>
+> **命令行约定**：Route Handler 的目录名必须同一层统一。
+> `api/events/[slug]/register` 与 `api/events/[slug]/export` 都用 `slug`；
+> 一旦混用 `[id]`，Next.js 启动即报
+> `You cannot use different slug names for the same dynamic path`。
+> 页面路由不受此限，`(dashboard)/dashboard/events/[id]` 可以继续用 `id`。
 
 ## 目录约定
 

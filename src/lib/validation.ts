@@ -40,3 +40,39 @@ export const loginSchema = z.object({
 });
 
 export type LoginInput = z.infer<typeof loginSchema>;
+
+/** 新建 / 编辑活动 */
+export const createEventSchema = z.object({
+  title: z.string().trim().min(1, "请填写活动名称").max(100, "名称过长"),
+
+  description: z.string().trim().max(2000, "描述过长").optional().default(""),
+
+  location: z.string().trim().max(200, "地点过长").optional().default(""),
+
+  // 前端传 ISO 8601 字符串（已含时区），服务端一律按 UTC 存
+  startsAt: z
+    .string()
+    .refine((v) => !Number.isNaN(Date.parse(v)), "开始时间格式不正确")
+    .transform((v) => new Date(v)),
+
+  capacity: z.coerce
+    .number()
+    .int("名额必须是整数")
+    .min(1, "名额至少 1 人")
+    .max(10000, "名额过多"),
+
+  status: z.enum(["DRAFT", "PUBLISHED"]).optional().default("PUBLISHED"),
+
+  // 留空则自动生成
+  slug: z
+    .string()
+    .trim()
+    .optional()
+    .default("")
+    .refine(
+      (v) => v === "" || /^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/.test(v),
+      "链接标识只能用小写字母、数字和连字符，3–40 位",
+    ),
+});
+
+export type CreateEventInput = z.infer<typeof createEventSchema>;

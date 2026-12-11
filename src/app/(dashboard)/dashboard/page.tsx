@@ -40,7 +40,15 @@ export default async function DashboardPage() {
     <>
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-xl font-semibold">我的活动</h1>
-        <span className="text-xs text-slate-500">共 {events.length} 个</span>
+        <div className="flex items-center gap-4">
+          <span className="text-xs text-slate-500">共 {events.length} 个</span>
+          <Link
+            href="/dashboard/events/new"
+            className="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white transition hover:bg-emerald-500"
+          >
+            新建活动
+          </Link>
+        </div>
       </div>
 
       {events.length === 0 ? (
@@ -56,9 +64,12 @@ export default async function DashboardPage() {
             >
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <h2 className="truncate font-medium text-slate-100">
+                  <Link
+                    href={`/dashboard/events/${event.id}`}
+                    className="truncate font-medium text-slate-100 transition hover:text-emerald-400"
+                  >
                     {event.title}
-                  </h2>
+                  </Link>
                   <span
                     className={`shrink-0 rounded border px-1.5 py-0.5 text-[11px] ${STATUS_STYLE[event.status] ?? ""}`}
                   >
@@ -72,6 +83,12 @@ export default async function DashboardPage() {
               </div>
 
               <div className="flex shrink-0 items-center gap-4 text-xs">
+                <Link
+                  href={`/dashboard/events/${event.id}`}
+                  className="text-slate-400 transition hover:text-slate-200"
+                >
+                  报名者
+                </Link>
                 <Link
                   href={`/e/${event.slug}`}
                   className="text-slate-500 transition hover:text-slate-300"
