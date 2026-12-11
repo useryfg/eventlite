@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { registerSchema } from "@/lib/validation";
 import { registerForEvent, RegisterError } from "@/lib/registration";
 import { rateLimit } from "@/lib/rate-limit";
+import { clientIp } from "@/lib/request";
 
 // pg 驱动需要 Node 运行时，不能用 Edge
 export const runtime = "nodejs";
@@ -14,15 +15,6 @@ const STATUS_BY_CODE: Record<string, number> = {
   FULL: 409,
   DUPLICATE: 409,
 };
-
-function clientIp(req: NextRequest): string {
-  const forwarded = req.headers.get("x-forwarded-for");
-  if (forwarded) {
-    const first = forwarded.split(",")[0];
-    if (first) return first.trim();
-  }
-  return req.headers.get("x-real-ip") ?? "unknown";
-}
 
 export async function POST(
   req: NextRequest,

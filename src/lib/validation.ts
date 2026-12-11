@@ -28,3 +28,15 @@ export const registerSchema = z.object({
 });
 
 export type RegisterInput = z.infer<typeof registerSchema>;
+
+/** 登录表单 */
+export const loginSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .min(1, "请填写邮箱")
+    .transform((v) => v.toLowerCase()),
+  password: z.string().min(1, "请填写密码").max(200),
+});
+
+export type LoginInput = z.infer<typeof loginSchema>;

@@ -22,9 +22,17 @@ export default async function Home() {
 
   return (
     <main className="mx-auto max-w-3xl px-6 py-16">
-      <header className="mb-10">
-        <h1 className="text-4xl font-bold tracking-tight">EventLite</h1>
-        <p className="mt-2 text-slate-400">正在进行和即将开始的活动</p>
+      <header className="mb-10 flex items-start justify-between">
+        <div>
+          <h1 className="text-4xl font-bold tracking-tight">EventLite</h1>
+          <p className="mt-2 text-slate-400">正在进行和即将开始的活动</p>
+        </div>
+        <Link
+          href="/login"
+          className="rounded-lg border border-slate-800 px-3 py-1.5 text-sm text-slate-400 transition hover:border-slate-700 hover:text-slate-200"
+        >
+          登录
+        </Link>
       </header>
 
       {events.length === 0 ? (

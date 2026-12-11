@@ -16,7 +16,8 @@
     "db:studio": "prisma studio",
     "db:seed": "node prisma/seed.mjs",
     "db:inspect": "node scripts/db-inspect.mjs",
-    "verify": "node scripts/verify-registration.mjs"
+    "verify": "node scripts/verify-registration.mjs",
+    "verify:auth": "node scripts/verify-auth.mjs"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",
