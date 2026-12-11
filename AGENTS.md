@@ -38,7 +38,8 @@ pnpm db:inspect       # 只读查看表、行数、枚举、索引
 pnpm verify           # 报名接口验收（需先启动服务）
 pnpm verify:auth      # 登录与权限隔离验收
 pnpm verify:admin     # 建活动 / 搜索 / CSV 导出 / 归属 403 验收
-pnpm verify:all       # 以上三套全跑（共 53 项）
+pnpm verify:checkin   # 扫码签到 / 重复签到 / 访问统计 / 图表页验收
+pnpm verify:all       # 以上四套全跑（共 73 项）
 ```
 
 > 验收脚本要求服务已在 `http://127.0.0.1:3100` 运行。

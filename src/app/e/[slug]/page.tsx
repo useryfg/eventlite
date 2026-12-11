@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { RegisterForm } from "@/components/register-form";
+import { ViewTracker } from "@/components/view-tracker";
 
 export const dynamic = "force-dynamic";
 
@@ -38,6 +39,7 @@ export default async function EventPage({
 
   return (
     <main className="mx-auto max-w-2xl px-6 py-16">
+      <ViewTracker slug={event.slug} />
       <Link href="/" className="text-sm text-slate-500 hover:text-slate-300">
         ← 返回列表
       </Link>

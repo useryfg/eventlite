@@ -125,12 +125,24 @@ export default async function EventManagePage({
             </p>
           </div>
 
-          <div className="flex items-center gap-4 text-sm">
+          <div className="flex flex-wrap items-center gap-3 text-sm">
+            <Link
+              href={`/dashboard/events/${event.id}/checkin`}
+              className="rounded-lg border border-slate-700 px-3 py-1.5 text-slate-300 transition hover:border-emerald-700 hover:text-emerald-300"
+            >
+              签到
+            </Link>
+            <Link
+              href={`/dashboard/events/${event.id}/stats`}
+              className="rounded-lg border border-slate-700 px-3 py-1.5 text-slate-300 transition hover:border-slate-600 hover:text-white"
+            >
+              统计
+            </Link>
             <Link
               href={`/e/${event.slug}`}
               className="text-slate-400 transition hover:text-slate-200"
             >
-              打开公开页
+              公开页
             </Link>
             <a
               href={`/api/events/${event.slug}/export`}
