@@ -10,7 +10,7 @@ function createPrismaClient(): PrismaClient {
 
   if (!connectionString) {
     throw new Error(
-      "缺少环境变量 DATABASE_URL。请确认项目根目录的 .env.local 已填写。",
+      "缺少环境变量 DATABASE_URL。请确认 .env.local（本地）或 Vercel 环境变量（线上）已配置。",
     );
   }
 
@@ -23,8 +23,27 @@ const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
 };
 
-export const prisma = globalForPrisma.prisma ?? createPrismaClient();
+function resolveClient(): PrismaClient {
+  const existing = globalForPrisma.prisma;
+  if (existing) return existing;
 
-if (process.env.NODE_ENV !== "production") {
-  globalForPrisma.prisma = prisma;
+  const client = createPrismaClient();
+  if (process.env.NODE_ENV !== "production") {
+    globalForPrisma.prisma = client;
+  }
+  return client;
 }
+
+/**
+ * 惰性代理：导入本模块时**不**连接数据库，首次真正执行查询才初始化。
+ *
+ * 这样 `next build` 在收集 page data 时 import 到本模块不会抛异常 ——
+ * 构建环境本来就不该依赖数据库是否可连。
+ */
+export const prisma: PrismaClient = new Proxy({} as PrismaClient, {
+  get(_target, prop) {
+    const client = resolveClient();
+    const value = Reflect.get(client, prop, client) as unknown;
+    return typeof value === "function" ? value.bind(client) : value;
+  },
+});
