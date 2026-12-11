@@ -24,6 +24,9 @@ dist/
 build/
 coverage/
 
+# ===== Vercel =====
+.vercel/
+
 # ===== 日志 =====
 *.log
 npm-debug.log*
