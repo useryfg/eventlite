@@ -1,32 +1,82 @@
-export default function Home() {
+import Link from "next/link";
+import { prisma } from "@/lib/db";
+
+// 不在构建期预渲染：构建环境不应依赖数据库连通性
+export const dynamic = "force-dynamic";
+
+const dateFmt = new Intl.DateTimeFormat("zh-CN", {
+  timeZone: "Asia/Shanghai",
+  month: "long",
+  day: "numeric",
+  weekday: "short",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
+export default async function Home() {
+  const events = await prisma.event.findMany({
+    where: { status: "PUBLISHED" },
+    orderBy: { startsAt: "asc" },
+    include: { _count: { select: { registrations: true } } },
+  });
+
   return (
-    <main className="mx-auto flex min-h-screen max-w-3xl flex-col justify-center px-6 py-16">
-      <p className="mb-3 text-sm font-medium tracking-widest text-emerald-400">
-        PHASE 2 · SCAFFOLD
-      </p>
-      <h1 className="text-5xl font-bold tracking-tight">EventLite</h1>
-      <p className="mt-4 max-w-xl text-lg text-slate-400">
-        面向小团队的轻量活动报名系统：创建活动、分享链接、收集报名、扫码签到、查看统计。
-      </p>
+    <main className="mx-auto max-w-3xl px-6 py-16">
+      <header className="mb-10">
+        <h1 className="text-4xl font-bold tracking-tight">EventLite</h1>
+        <p className="mt-2 text-slate-400">正在进行和即将开始的活动</p>
+      </header>
 
-      <div className="mt-10 grid gap-4 sm:grid-cols-3">
-        {[
-          { t: "公开报名页", d: "无需登录，一条链接就能收集报名" },
-          { t: "名额硬约束", d: "并发抢名额不会超员" },
-          { t: "签到与统计", d: "二维码签到 + 趋势图表" },
-        ].map((f) => (
-          <div
-            key={f.t}
-            className="rounded-xl border border-slate-800 bg-slate-900/50 p-5"
-          >
-            <h2 className="text-sm font-semibold text-slate-200">{f.t}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-500">{f.d}</p>
-          </div>
-        ))}
-      </div>
+      {events.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-slate-800 p-12 text-center text-slate-500">
+          还没有已发布的活动
+        </div>
+      ) : (
+        <ul className="space-y-3">
+          {events.map((event) => {
+            const left = event.capacity - event._count.registrations;
+            const started = event.startsAt.getTime() < Date.now();
 
-      <p className="mt-10 text-sm text-slate-600">
-        骨架已就绪 · 后续阶段将接入数据库与报名核心逻辑
+            return (
+              <li key={event.id}>
+                <Link
+                  href={`/e/${event.slug}`}
+                  className="block rounded-xl border border-slate-800 bg-slate-900/40 p-5 transition hover:border-slate-700 hover:bg-slate-900/70"
+                >
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="min-w-0">
+                      <h2 className="truncate font-semibold text-slate-100">
+                        {event.title}
+                      </h2>
+                      <p className="mt-1 text-sm text-slate-500">
+                        {dateFmt.format(event.startsAt)}
+                        {event.location ? ` · ${event.location}` : ""}
+                      </p>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      {started ? (
+                        <span className="text-xs text-slate-500">已结束</span>
+                      ) : left > 0 ? (
+                        <span className="text-xs text-emerald-400">
+                          余 {left} 位
+                        </span>
+                      ) : (
+                        <span className="text-xs text-amber-400">已满</span>
+                      )}
+                      <p className="mt-1 text-xs text-slate-600">
+                        {event._count.registrations}/{event.capacity}
+                      </p>
+                    </div>
+                  </div>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      <p className="mt-12 text-xs text-slate-600">
+        数据来自 Supabase PostgreSQL · 共 {events.length} 个已发布活动
       </p>
     </main>
   );

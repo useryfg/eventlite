@@ -94,3 +94,19 @@ prisma/
 - 每个 commit 结束时项目必须能 build 通过
 - message 用中文或英文均可，格式：`<范围>: <做了什么>`
   例：`报名: 修复并发超员，改用事务内行锁`
+
+## 已知环境坑（Prisma 7 + pnpm + Windows，都已解决，别改回去）
+
+| 现象 | 原因 | 现在的做法 |
+|---|---|---|
+| `directUrl` / `url` 报 "no longer supported" | Prisma 7 把连接串移出 schema | 写在 `prisma.config.ts` 的 `datasource.url` |
+| `Cannot find module '.prisma/client/default'` | pnpm 隔离布局下默认生成路径与运行时查找路径错位 | generator 显式 `output = "../node_modules/.prisma/client"` |
+| `PrismaClient` 运行时缺引擎 | Prisma 7 移除了内置 Rust 引擎 | 必须 `new PrismaPg({ connectionString })` 注入适配器 |
+| `.mjs` 里 `import { PrismaClient }` 报 Named export not found | `@prisma/client` 是 CommonJS | 用 `import pkg from "@prisma/client"` 再解构 |
+| `prisma migrate dev` 读不到连接串 | Prisma CLI 不自动加载 `.env.local` | `prisma.config.ts` 里 `dotenv` 显式 `path: ".env.local"` |
+| Turbopack 报找不到 next 包 | Windows 符号链接解析 | `pnpm-workspace.yaml` 里 `nodeLinker: hoisted`；构建用 `next build --webpack` |
+| `.ps1` 中文乱码导致语法错误 | PowerShell 5.1 按 GBK 读无 BOM 的 UTF-8 | 脚本一律存成 **UTF-8 with BOM** |
+| `pnpm install` 报 `ERR_PNPM_IGNORED_BUILDS` | pnpm 10+ 默认禁 postinstall | `pnpm-workspace.yaml` 的 `allowBuilds` |
+
+**注意**：每次 `pnpm install` 之后要跑一次 `pnpm db:generate`，
+因为 `node_modules/.prisma/client` 会被 install 清掉。
