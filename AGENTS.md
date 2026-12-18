@@ -111,6 +111,16 @@ prisma/
 - message 用中文或英文均可，格式：`<范围>: <做了什么>`
   例：`报名: 修复并发超员，改用事务内行锁`
 
+## 前端约定（2026-12 改版后）
+
+- 品牌：**天津能源 · 文娱**（职工文娱活动平台）。主色 `brand-50…950` 在 `src/app/globals.css` 的 `@theme` 里；页面底色 `#f5f6f2`；标题用 `font-serif`，正文 `font-sans`。
+- 图标统一用 `src/components/icons.tsx` 的内联 SVG，不引入第三方图标库。
+- 活动封面用 `EventCover`（按 slug 哈希取 6 套渐变 + 标题首字），不依赖外链图片。
+- 状态都从 `src/lib/presentation.ts` 推导：`getEventPhase` → open / full / ended / draft / cancelled，配 `PHASE_META`；日期统一用 `dateParts / formatDateTime`（Asia/Shanghai）。
+- 后台有 `(dashboard)/loading.tsx` 骨架屏（注意：流式响应下 `readyState=complete` 时骨架可能还在，自动化测试要等 `.animate-pulse` 消失再交互）。
+- `ShareButton`：桌面端只复制链接，触屏设备才调 `navigator.share`。
+- 头像用 `avatarTone(seed)` + `nameInitial(name)` 生成首字色块。
+
 ## 已知环境坑（Prisma 7 + pnpm + Windows，都已解决，别改回去）
 
 | 现象 | 原因 | 现在的做法 |

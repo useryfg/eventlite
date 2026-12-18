@@ -29,9 +29,23 @@ export async function POST(
   const raw = req.headers.get("referer") ?? "";
   if (raw) {
     try {
-      const host = new URL(raw).hostname;
-      // 站内跳转不算来源
-      if (host !== req.nextUrl.hostname) referrer = host;
+      const host = new URL(raw).hostname.replace(/^www\./, "");
+      // 站内跳转不算来源。不能只信 req.nextUrl.hostname：
+      // 在反向代理 / 容器里它可能是 localhost，而浏览器地址是 127.0.0.1 或正式域名，
+      // 会导致站内跳转被误记成外部来源。
+      const selfHosts = new Set(
+        [
+          req.nextUrl.hostname,
+          (req.headers.get("host") ?? "").split(":")[0],
+          (req.headers.get("x-forwarded-host") ?? "")
+            .split(",")[0]
+            ?.trim()
+            .split(":")[0],
+        ]
+          .map((h) => (h ?? "").replace(/^www\./, ""))
+          .filter(Boolean),
+      );
+      if (host && !selfHosts.has(host)) referrer = host;
     } catch {
       /* ignore */
     }

@@ -24,29 +24,59 @@ export interface SourceSlice {
   value: number;
 }
 
-const AXIS = "#64748b";
-const GRID = "#1e293b";
-const COLORS = ["#10b981", "#3b82f6", "#f59e0b", "#8b5cf6", "#ef4444", "#64748b"];
+const AXIS = "#94a3b8";
+const GRID = "#e2e8f0";
+const COLORS = ["#125a49", "#288b70", "#4ea98d", "#84c8b0", "#f0b35a", "#cbd5e1"];
+
+const tooltipStyle = {
+  background: "#ffffff",
+  border: "1px solid #e2e8f0",
+  borderRadius: 12,
+  fontSize: 12,
+  boxShadow: "0 12px 30px -14px rgba(15,23,42,0.25)",
+};
 
 export function TrendChart({ data }: { data: TrendPoint[] }) {
   return (
     <div className="h-64 w-full">
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -20 }}>
+        <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -18 }}>
+          <defs>
+            <linearGradient id="et-trend" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#288b70" />
+              <stop offset="100%" stopColor="#84c8b0" />
+            </linearGradient>
+          </defs>
           <CartesianGrid stroke={GRID} strokeDasharray="3 3" vertical={false} />
-          <XAxis dataKey="date" stroke={AXIS} fontSize={11} tickLine={false} />
-          <YAxis stroke={AXIS} fontSize={11} tickLine={false} allowDecimals={false} />
-          <Tooltip
-            contentStyle={{
-              background: "#0f172a",
-              border: "1px solid #1e293b",
-              borderRadius: 8,
-              fontSize: 12,
-            }}
-            labelStyle={{ color: "#94a3b8" }}
-            itemStyle={{ color: "#e2e8f0" }}
+          <XAxis
+            dataKey="date"
+            stroke={AXIS}
+            fontSize={11}
+            tickLine={false}
+            axisLine={false}
+            interval="preserveStartEnd"
           />
-          <Bar dataKey="count" name="报名" fill="#10b981" radius={[3, 3, 0, 0]} />
+          <YAxis
+            stroke={AXIS}
+            fontSize={11}
+            tickLine={false}
+            axisLine={false}
+            allowDecimals={false}
+            width={40}
+          />
+          <Tooltip
+            cursor={{ fill: "rgba(40,139,112,0.08)" }}
+            contentStyle={tooltipStyle}
+            labelStyle={{ color: "#64748b" }}
+            itemStyle={{ color: "#0f172a" }}
+          />
+          <Bar
+            dataKey="count"
+            name="报名"
+            fill="url(#et-trend)"
+            radius={[6, 6, 0, 0]}
+            maxBarSize={26}
+          />
         </BarChart>
       </ResponsiveContainer>
     </div>
@@ -56,8 +86,11 @@ export function TrendChart({ data }: { data: TrendPoint[] }) {
 export function SourceChart({ data }: { data: SourceSlice[] }) {
   if (data.length === 0) {
     return (
-      <div className="flex h-64 items-center justify-center text-sm text-slate-600">
-        还没有访问记录
+      <div className="flex h-64 flex-col items-center justify-center text-center">
+        <p className="text-sm text-slate-500">还没有访问记录</p>
+        <p className="mt-1 text-xs text-slate-400">
+          把活动公开链接分享出去，就能看到来源统计
+        </p>
       </div>
     );
   }
@@ -71,29 +104,25 @@ export function SourceChart({ data }: { data: SourceSlice[] }) {
             dataKey="value"
             nameKey="name"
             cx="50%"
-            cy="50%"
-            outerRadius={80}
-            innerRadius={45}
+            cy="46%"
+            outerRadius={78}
+            innerRadius={48}
             paddingAngle={2}
+            stroke="#ffffff"
+            strokeWidth={2}
           >
             {data.map((entry, index) => (
               <Cell key={entry.name} fill={COLORS[index % COLORS.length]} />
             ))}
           </Pie>
-          <Tooltip
-            contentStyle={{
-              background: "#0f172a",
-              border: "1px solid #1e293b",
-              borderRadius: 8,
-              fontSize: 12,
-            }}
-            itemStyle={{ color: "#e2e8f0" }}
-          />
+          <Tooltip contentStyle={tooltipStyle} itemStyle={{ color: "#0f172a" }} />
           <Legend
             verticalAlign="bottom"
-            height={36}
+            height={32}
+            iconType="circle"
+            iconSize={8}
             formatter={(value) => (
-              <span style={{ color: "#94a3b8", fontSize: 12 }}>{value}</span>
+              <span style={{ color: "#64748b", fontSize: 12 }}>{value}</span>
             )}
           />
         </PieChart>
